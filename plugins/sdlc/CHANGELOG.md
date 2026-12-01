@@ -1,3 +1,13 @@
+## 0.51.18 (2026-12-01)
+
+### 🚀 Features
+
+- **sdlc:** pre-fill affected Tooling rows in init for Nx and Turborepo ([865b644](https://github.com/whimzyLive/nightshift-ai/commit/865b644))
+
+### ❤️ Thank You
+
+- Rushi Patel @whimzyLive
+
 ## 0.51.17 (2026-11-27)
 
 ### 🩹 Fixes
