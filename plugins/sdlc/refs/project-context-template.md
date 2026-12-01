@@ -113,6 +113,10 @@ generated file — every slot must be replaced with an actual value.
   whose build tool can run only what a diff touches (e.g. `pnpm exec nx affected -t test
   --base=<BASE_SHA>`). Keep `<BASE_SHA>` literal: the QA gate fills it with the story's base and
   runs the row in place of `Typecheck` / `Test` (`refs/qa-gate-runner.md`). Absent = the full command.
+  `/sdlc:init` pre-fills them for Nx and Turborepo repos (`scripts/affected-rows.sh`), after one
+  confirmation. "Affected" follows the build tool's project graph, so a shared input such as a
+  contracts or config package can make most projects affected: the row is a ceiling on scope, not a
+  guarantee of a short run.
 - **SDLC parallel fixes** — optional `## Tooling` row, `enabled` | `disabled`; absent = `disabled`.
   `enabled` lets a QA fix round run domain agents with disjoint findings side by side in their own
   worktrees (`refs/parallel-fixes.md`). Turn it on only when the repo's tests are isolated per
