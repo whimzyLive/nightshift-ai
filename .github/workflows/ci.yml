@@ -148,3 +148,5 @@ jobs:
         run: bash tools/ci-retry.sh bash plugins/sdlc/scripts/__tests__/fix-worktrees.test.sh
       - if: '!cancelled()'
         run: bash tools/ci-retry.sh bash plugins/sdlc/scripts/__tests__/scoped-design-check.test.sh
+      - if: '!cancelled()'
+        run: bash tools/ci-retry.sh bash plugins/sdlc/scripts/__tests__/affected-rows.test.sh

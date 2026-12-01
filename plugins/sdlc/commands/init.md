@@ -59,7 +59,8 @@ Before doing anything else, check whether `.claude/project/project-context.md` a
         filled from the template, a default or a guess, and never prompted — a missing row stays
         missing (a placeholder like `<design-check cmd>` would run as a command). Existence is
         detected as the row being present with a non-empty value, the same test as in the token
-        table below.
+        table below. The optional `Typecheck (affected)` and `Test (affected)` rows follow the same
+        rule except that a missing one is offered by Step 3's Affected rows step, never defaulted.
 
         This is the mechanism that auto-onboards **any newly introduced parameter**: when a future
         template adds a token, an existing repo that runs Merge picks it up here — prompted if it is a
@@ -337,6 +338,20 @@ opt-in immediately below, not to any backend/infra selection here. If a user fre
 AI-context opt-in below and steer them there instead of recording the path under
 `platform-engineer`.
 
+### Affected rows (optional `Typecheck (affected)` / `Test (affected)`)
+
+Right after the Typecheck and Test commands are confirmed, run `bash ${CLAUDE_PLUGIN_ROOT}/scripts/affected-rows.sh`
+at the repo root. The script, not you, decides the build tool and the commands; never infer them from files.
+
+- **No output** → ask nothing, write no row.
+- **Output** (`TYPECHECK_AFFECTED=` and/or `TEST_AFFECTED=` lines; the value is the row, `<BASE_SHA>`
+  stays literal) → show the suggested rows and ask once:
+  `AskUserQuestion(header: "Affected rows", multiSelect: false, options: [Write them (Recommended), Skip])`.
+  `Write them` writes each printed row to `## Tooling`; `Skip` writes none.
+- **A row already in project-context** (Merge or Re-run) → show its current value beside the
+  suggestion and offer to keep it; never overwrite it silently. With every printed row already set,
+  ask nothing.
+
 ### AI-context opt-in (`ai-enablement-engineer`)
 
 `ai-enablement-engineer` is gated by a single opt-in confirm, separate from the domain-agent
@@ -540,6 +555,7 @@ are documented in that template file. Token slots to substitute:
 | `<DETECTED_TEST>` | `DETECTED_TEST` (Step 2.5) |
 | `<typecheck cmd>` / `<test cmd>` | confirmed commands (Step 3) |
 | `<shared component package path>` | the shared UI package other workspaces import (e.g. `packages/ui/`) when one exists — otherwise omit the `UI library` row |
+| `<typecheck-affected cmd>` / `<test-affected cmd>` | the `affected-rows.sh` lines the founder accepted (Step 3, Affected rows) — otherwise omit the `Typecheck (affected)` / `Test (affected)` rows; never written from a guess |
 | `<design-check cmd>` | the repo's design-fidelity command when one exists (e.g. `pnpm exec nx affected -t fidelity`) — otherwise omit the `Design check` row; never ask for it, a repo adds it when its check exists |
 | `<scoped-design-check cmd>` | never asked; omit the `Design check (scoped)` row unless the repo already has a command that checks only named boards |
 | `Design check report` row | only when the repo's check writes elsewhere than `.tmp/design-check/report.txt` — otherwise omit the row; a custom path must be git-ignored |
